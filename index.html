@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ShopDesk</title>
+<style>
+:root {
+--bg-main: #0f172a;
+--bg-card: #1e293b;
+--bg-hover: #334155;
+--text-main: #f8fafc;
+--text-muted: #94a3b8;
+--border: #334155;
+--primary: #3b82f6;
+--primary-hover: #2563eb;
+--success: #10b981;
+--danger: #ef4444;
+--warning: #f59e0b;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+font-family: Arial, sans-serif;
+color: var(--text-main);
+}
+body {
+background-color: var(--bg-main);
+display: flex;
+height: 100vh;
+overflow: hidden;
+}
+input, select, textarea, button {
+background: var(--bg-main);
+border: 1px solid var(--border);
+color: var(--text-main);
+padding: 8px 12px;
+border-radius: 4px;
+font-size: 14px;
+outline: none;
+}
+input:focus, select:focus, textarea:focus {
+border-color: var(--primary);
+}
+button {
+cursor: pointer;
+background: var(--primary);
+border: none;
+font-weight: bold;
+}
+button:hover {
+background: var(--primary-hover);
+}
+.btn-secondary {
+background: var(--bg-hover);
+}
+.btn-secondary:hover {
+background: var(--border);
+}
+.btn-danger {
+background: var(--danger);
+}
+.btn-danger:hover {
+background: #dc2626;
+}
+.btn-success {
+background: var(--success);
+}
+.btn-success:hover {
+background: #059669;
+}
+#sidebar {
+width: 240px;
+background: var(--bg-card);
+border-right: 1px solid var(--border);
+display: flex;
+flex-direction: column;
+}
+.brand {
+padding: 20px;
+font-size: 20px;
+font-weight: bold;
+border-bottom: 1px solid var(--border);
+color: var(--primary);
+}
+.nav-links {
+list-style: none;
+overflow-y: auto;
+flex: 1;
+padding: 10px;
+}
+.nav-item {
+padding: 10px 15px;
+margin-bottom: 5px;
+border-radius: 4px;
+cursor: pointer;
+color: var(--text-muted);
+}
+.nav-item:hover, .nav-item.active {
+background: var(--bg-hover);
+color: var(--text-main);
+}
+#main {
+flex: 1;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.header {
+height: 60px;
+background: var(--bg-card);
+border-bottom: 1px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 20px;
+}
+.content {
+flex: 1;
+overflow-y: auto;
+padding: 20px;
+position: relative;
+}
+.view {
+display: none;
+}
+.view.active {
+display: block;
+}
+.card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 20px;
+margin-bottom: 20px;
+}
+.grid-2 {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 20px;
+}
+.grid-3 {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 20px;
+}
+.grid-4 {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 20px;
+}
+table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 10px;
+}
+th, td {
+padding: 12px;
+text-align: left;
+border-bottom: 1px solid var(--border);
+font-size: 14px;
+}
+th {
+color: var(--text-muted);
+font-weight: bold;
+background: var(--bg-card);
+}
+tr:hover {
+background: var(--bg-hover);
+}
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0,0,0,0.7);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+}
+.modal {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 8px;
+width: 500px;
+max-width: 90%;
+max-height: 90vh;
+overflow-y: auto;
+padding: 20px;
+}
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 20px;
+}
+.modal-title {
+font-size: 18px;
+font-weight: bold;
+}
+.modal-close {
+background: none;
+border: none;
+font-size: 18px;
+color: var(--text-muted);
+}
+.modal-close:hover {
+color: var(--text-main);
+}
+.toast-container {
+position: fixed;
+bottom: 20px;
+right: 20px;
+z-index: 2000;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.toast {
+background: var(--bg-card);
+border: 1px solid var(--border);
+padding: 12px 20px;
+border-radius: 4px;
+box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+font-size: 14px;
+animation: slideIn 0.3s ease;
+}
+.toast.success {
+border-left: 4px solid var(--success);
+}
+.toast.error {
+border-left: 4px solid var(--danger);
+}
+.toast.warning {
+border-left: 4px solid var(--warning);
+}
+@keyframes slideIn {
+from { transform: translateX(100%); opacity: 0; }
+to { transform: translateX(0); opacity: 1; }
+}
+.flex-between {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.flex-gap {
+display: flex;
+gap: 10px;
+}
+.text-right {
+text-align: right;
+}
+.text-muted {
+color: var(--text-muted);
+}
+.text-success {
+color: var(--success);
+}
+.text-danger {
+color: var(--danger);
+}
+.text-warning {
+color: var(--warning);
+}
+.pos-container {
+display: grid;
+grid-template-columns: 1fr 400px;
+gap: 20px;
+height: calc(100vh - 120px);
+}
+.pos-left {
+display: flex;
+flex-direction: column;
+gap: 15px;
+overflow: hidden;
+}
+.pos-right {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 6px;
+display: flex;
+flex-direction: column;
+padding: 15px;
+overflow: hidden;
+}
+.product-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+gap: 10px;
+overflow-y: auto;
+flex: 1;
+padding: 5px;
+}
+.product-card {
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 10px;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+height: 100px;
+}
+.product-card:hover {
+border-color: var(--primary);
+background: var(--bg-hover);
+}
+.category-pills {
+display: flex;
+gap: 8px;
+overflow-x: auto;
+padding-bottom: 5px;
+}
+.pill {
+padding: 6px 12px;
+background: var(--bg-card);
+border: 1px solid var(--border);
+border-radius: 20px;
+cursor: pointer;
+white-space: nowrap;
+font-size: 13px;
+}
+.pill.active {
+background: var(--primary);
+border-color: var(--primary);
+}
+.cart-items {
+flex: 1;
+overflow-y: auto;
+margin: 10px 0;
+border-top: 1px solid var(--border);
+border-bottom: 1px solid var(--border);
+}
+.cart-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 8px 0;
+border-bottom: 1px solid var(--border);
+font-size: 13px;
+}
+.badge {
+padding: 2px 6px;
+border-radius: 4px;
+font-size: 11px;
+font-weight: bold;
+}
+.badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+.badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+.badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+@media print {
+body * {
+visibility: hidden;
+}
+#receipt-modal-content, #receipt-modal-content * {
+visibility: visible;
+}
+#receipt-modal-content {
+position: absolute;
+left: 0;
+top: 0;
+width: 100%;
+background: white;
+color: black;
+}
+#receipt-modal-content * {
+color: black !important;
+}
+}
+</style>
+</head>
+<body>
+<div id="sidebar">
+<div class="brand">ShopDesk</div>
+<ul class="nav-links">
+<li class="nav-item active" data-target="dashboard">Dashboard</li>
+<li class="nav-item" data-target="pos">POS Terminal</li>
+<li class="nav-item" data-target="products">Products & Stock</li>
+<li class="nav-item" data-target="sales">Sales History</li>
+<li class="nav-item" data-target="customers">Customers & Credit</li>
+<li class="nav-item" data-target="suppliers">Suppliers & Purchases</li>
+<li class="nav-item" data-target="expenses">Expenses</li>
+<li class="nav-item" data-target="reports">Reports & Analytics</li>
+<li class="nav-item" data-target="settings">Settings & Data</li>
+</ul>
+</div>
+<div id="main">
+<div class="header">
+<div id="header-title" style="font-weight: bold; font-size: 18px;">Dashboard</div>
+<div id="header-user" class="text-muted">Offline Mode</div>
+</div>
+<div class="content">
+<div id="view-dashboard" class="view active"></div>
+<div id="view-pos" class="view"></div>
+<div id="view-products" class="view"></div>
+<div id="view-sales" class="view"></div>
+<div id="view-customers" class="view"></div>
+<div id="view-suppliers" class="view"></div>
+<div id="view-expenses" class="view"></div>
+<div id="view-reports" class="view"></div>
+<div id="view-settings" class="view"></div>
+</div>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<div id="modal-container"></div>
+<script>
+var Store = {
+init: function() {
+if (!localStorage.getItem("shopdesk_init")) {
+this.seed();
+localStorage.setItem("shopdesk_init", "true");
+}
+},
+get: function(col) {
+var data = localStorage.getItem("shopdesk_" + col);
+return data ? JSON.parse(data) : [];
+},
+save: function(col, data) {
+localStorage.setItem("shopdesk_" + col, JSON.stringify(data));
+},
+add: function(col, item) {
+var list = this.get(col);
+item.id = "item_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+item.createdAt = new Date().toISOString();
+list.push(item);
+this.save(col, list);
+return item;
+},
+update: function(col, id, updatedItem) {
+var list = this.get(col);
+for (var i = 0; i < list.length; i++) {
+if (list[i].id === id) {
+updatedItem.id = id;
+updatedItem.createdAt = list[i].createdAt;
+updatedItem.updatedAt = new Date().toISOString();
+list[i] = updatedItem;
+break;
+}
+}
+this.save(col, list);
+},
+remove: function(col, id) {
+var list = this.get(col);
+var filtered = [];
+for (var i = 0; i < list.length; i++) {
+if (list[i].id !== id) {
+filtered.push(list[i]);
+}
+}
+this.save(col, filtered);
+},
+seed: function() {
+var categories = [
+{id: "cat_1", name: "Beverages", createdAt: new Date().toISOString()},
+{id: "cat_2", name: "Snacks", createdAt: new Date().toISOString()},
+{id: "cat_3", name: "Dairy", createdAt: new Date().toISOString()},
+{id: "cat_4", name: "Bakery", createdAt: new Date().toISOString()},
+{id: "cat_5", name: "Household", createdAt: new Date().toISOString()},
+{id: "cat_6", name: "Personal Care", createdAt: new Date().toISOString()}
+];
+this.save("categories", categories);
+var products = [
+{id: "prod_1", name: "Cola 500ml", categoryId: "cat_1", price: 1.50, cost: 0.90, stock: 45, lowStock: 10, barcode: "1001"},
+{id: "prod_2", name: "Orange Soda 500ml", categoryId: "cat_1", price: 1.50, cost: 0.90, stock: 8, lowStock: 10, barcode: "1002"},
+{id: "prod_3", name: "Bottled Water 1L", categoryId: "cat_1", price: 1.00, cost: 0.40, stock: 120, lowStock: 20, barcode: "1003"},
+{id: "prod_4", name: "Energy Drink", categoryId: "cat_1", price: 2.50, cost: 1.50, stock: 15, lowStock: 5, barcode: "1004"},
+{id: "prod_5", name: "Lemon Iced Tea", categoryId: "cat_1", price: 1.80, cost: 1.00, stock: 30, lowStock: 10, barcode: "1005"},
+{id: "prod_6", name: "Potato Chips", categoryId: "cat_2", price: 2.00, cost: 1.20, stock: 5, lowStock: 10, barcode: "2001"},
+{id: "prod_7", name: "Tortilla Chips", categoryId: "cat_2", price: 2.50, cost: 1.40, stock: 22, lowStock: 8, barcode: "2002"},
+{id: "prod_8", name: "Peanuts 200g", categoryId: "cat_2", price: 3.00, cost: 1.80, stock: 18, lowStock: 5, barcode: "2003"},
+{id: "prod_9", name: "Chocolate Bar", categoryId: "cat_2", price: 1.20, cost: 0.60, stock: 50, lowStock: 15, barcode: "2004"},
+{id: "prod_10", name: "Gummy Bears", categoryId: "cat_2", price: 1.50, cost: 0.70, stock: 35, lowStock: 10, barcode: "2005"},
+{id: "prod_11", name: "Whole Milk 1L", categoryId: "cat_3", price: 2.20, cost: 1.60, stock: 12, lowStock: 10, barcode: "3001"},
+{id: "prod_12", name: "Cheddar Cheese 250g", categoryId: "cat_3", price: 4.50, cost: 3.00, stock: 4, lowStock: 5, barcode: "3002"},
+{id: "prod_13", name: "Greek Yogurt", categoryId: "cat_3", price: 1.80, cost: 1.10, stock: 20, lowStock: 8, barcode: "3003"},
+{id: "prod_14", name: "Butter 200g", categoryId: "cat_3", price: 2.80, cost: 2.00, stock: 15, lowStock: 5, barcode: "3004"},
+{id: "prod_15", name: "Sliced Bread", categoryId: "cat_4", price: 2.00, cost: 1.30, stock: 9, lowStock: 10, barcode: "4001"},
+{id: "prod_16", name: "Burger Buns 4pk", categoryId: "cat_4", price: 2.20, cost: 1.40, stock: 14, lowStock: 5, barcode: "4002"},
+{id: "prod_17", name: "Croissant", categoryId: "cat_4", price: 1.50, cost: 0.80, stock: 6, lowStock: 8, barcode: "4003"},
+{id: "prod_18", name: "Muffin", categoryId: "cat_4", price: 1.80, cost: 0.90, stock: 25, lowStock: 10, barcode: "4004"},
+{id: "prod_19", name: "Dish Soap", categoryId: "cat_5", price: 2.50, cost: 1.50, stock: 30, lowStock: 10, barcode: "5001"},
+{id: "prod_20", name: "Laundry Detergent", categoryId: "cat_5", price: 8.50, cost: 6.00, stock: 10, lowStock: 4, barcode: "5002"},
+{id: "prod_21", name: "Paper Towels 2pk", categoryId: "cat_5", price: 3.50, cost: 2.20, stock: 16, lowStock: 5, barcode: "5003"},
+{id: "prod_22", name: "Trash Bags 30ct", categoryId: "cat_5", price: 4.00, cost: 2.50, stock: 12, lowStock: 5, barcode: "5004"},
+{id: "prod_23", name: "Sponge 4pk", categoryId: "cat_5", price: 1.50, cost: 0.70, stock: 40, lowStock: 10, barcode: "5005"},
+{id: "prod_24", name: "Shampoo 400ml", categoryId: "cat_6", price: 5.00, cost: 3.20, stock: 18, lowStock: 5, barcode: "6001"},
+{id: "prod_25", name: "Toothpaste", categoryId: "cat_6", price: 3.00, cost: 1.80, stock: 22, lowStock: 8, barcode: "6002"},
+{id: "prod_26", name: "Bar Soap 3pk", categoryId: "cat_6", price: 2.50, cost: 1.40, stock: 30, lowStock: 10, barcode: "6003"},
+{id: "prod_27", name: "Deodorant", categoryId: "cat_6", price: 4.00, cost: 2.50, stock: 14, lowStock: 5, barcode: "6004"},
+{id: "prod_28", name: "Hand Sanitizer", categoryId: "cat_6", price: 2.20, cost: 1.10, stock: 28, lowStock: 10, barcode: "6005"},
+{id: "prod_29", name: "Razors 5pk", categoryId: "cat_6", price: 6.00, cost: 3.80, stock: 9, lowStock: 5, barcode: "6006"},
+{id: "prod_30", name: "Cotton Swabs", categoryId: "cat_6", price: 1.80, cost: 0.90, stock: 35, lowStock: 10, barcode: "6007"}
+];
+for (var i = 0; i < products.length; i++) {
+products[i].createdAt = new Date().toISOString();
+}
+this.save("products", products);
+var customers = [
+{id: "cust_1", name: "John Doe", phone: "555-0101", email: "john@example.com", creditLimit: 100, creditBalance: 15.00, createdAt: new Date().toISOString()},
+{id: "cust_2", name: "Jane Smith", phone: "555-0102", email: "jane@example.com", creditLimit: 200, creditBalance: 0, createdAt: new Date().toISOString()},
+{id: "cust_3", name: "Bob Johnson", phone: "555-0103", email: "bob@example.com", creditLimit: 50, creditBalance: 45.50, createdAt: new Date().toISOString()},
+{id: "cust_4", name: "Alice Brown", phone: "555-0104", email: "alice@example.com", creditLimit: 150, creditBalance: 0, createdAt: new Date().toISOString()},
+{id: "cust_5", name: "Charlie Davis", phone: "555-0105", email: "charlie@example.com", creditLimit: 100, creditBalance: 12.00, createdAt: new Date().toISOString()},
+{id: "cust_6", name: "Diana Evans", phone: "555-0106", email: "diana@example.com", creditLimit: 300, creditBalance: 0, createdAt: new Date().toISOString()},
+{id: "cust_7", name: "Ethan Frank", phone: "555-0107", email: "ethan@example.com", creditLimit: 100, creditBalance: 0, createdAt: new Date().toISOString()},
+{id: "cust_8", name: "Fiona Green", phone: "555-0108", email: "fiona@example.com", creditLimit: 150, creditBalance: 5.25, createdAt: new Date().toISOString()}
+];
+this.save("customers", customers);
+var suppliers = [
+{id: "sup_1", name: "Global Beverages Inc", phone: "555-1001", email: "orders@globalbev.com", contact: "Mark", createdAt: new Date().toISOString()},
+{id: "sup_2", name: "Snack Masters Ltd", phone: "555-1002", email: "sales@snackmasters.com", contact: "Sarah", createdAt: new Date().toISOString()},
+{id: "sup_3", name: "Fresh Dairy Co", phone: "555-1003", email: "delivery@freshdairy.com", contact: "Tom", createdAt: new Date().toISOString()},
+{id: "sup_4", name: "Home & Care Wholesale", phone: "555-1004", email: "info@homecare.com", contact: "Lisa", createdAt: new Date().toISOString()}
+];
+this.save("suppliers", suppliers);
+var sales = [];
+var payMethods = ["cash", "mobile", "card", "cash"];
+for (var s = 0; s < 20; s++) {
+var saleItems = [];
+var itemCount = Math.floor(Math.random() * 4) + 1;
+var total = 0;
+var costTotal = 0;
+for (var it = 0; it < itemCount; it++) {
+var randProd = products[Math.floor(Math.random() * products.length)];
+var qty = Math.floor(Math.random() * 3) + 1;
+saleItems.push({
+productId: randProd.id,
+name: randProd.name,
+price: randProd.price,
+cost: randProd.cost,
+qty: qty
+});
+total += randProd.price * qty;
+costTotal += randProd.cost * qty;
+}
+var d = new Date();
+d.setDate(d.getDate() - Math.floor(Math.random() * 15));
+sales.push({
+id: "sale_" + (1000 + s),
+items: saleItems,
+subtotal: total,
+discount: 0,
+total: total,
+costTotal: costTotal,
+paymentMethod: payMethods[Math.floor(Math.random() * payMethods.length)],
+customerId: s % 3 === 0 ? customers[0].id : "",
+amountReceived: total,
+changeDue: 0,
+createdAt: d.toISOString()
+});
+}
+this.save("sales", sales);
+var purchases = [
+{id: "pur_1", supplierId: "sup_1", items: [{productId: "prod_1", name: "Cola 500ml", qty: 50, cost: 0.90}], total: 45.00, createdAt: new Date(Date.now() - 86400000 * 5).toISOString()},
+{id: "pur_2", supplierId: "sup_2", items: [{productId: "prod_6", name: "Potato Chips", qty: 30, cost: 1.20}], total: 36.00, createdAt: new Date(Date.now() - 86400000 * 3).toISOString()}
+];
+this.save("purchases", purchases);
+var expenses = [
+{id: "exp_1", category: "Rent", amount: 1200.00, notes: "Monthly store rent", createdAt: new Date(Date.now() - 86400000 * 10).toISOString()},
+{id: "exp_2", category: "Utilities", amount: 250.00, notes: "Electricity and water", createdAt: new Date(Date.now() - 86400000 * 7).toISOString()},
+{id: "exp_3", category: "Supplies", amount: 45.00, notes: "Receipt paper rolls", createdAt: new Date(Date.now() - 86400000 * 2).toISOString()}
+];
+this.save("expenses", expenses);
+var settings = {
+shopName: "ShopDesk Retail",
+currency: "$",
+taxRate: 0,
+receiptFooter: "Thank you for shopping with us!"
+};
+this.save("settings", [settings]);
+},
+getSettings: function() {
+var s = this.get("settings");
+if (s.length > 0) {
+return s[0];
+}
+return {shopName: "ShopDesk Retail", currency: "$", taxRate: 0, receiptFooter: "Thank you!"};
+},
+updateSettings: function(newSettings) {
+this.save("settings", [newSettings]);
+}
+};
+
+var UI = {
+money: function(amount) {
+var s = Store.getSettings();
+var num = Number(amount);
+return s.currency + (isNaN(num) ? "0.00" : num.toFixed(2));
+},
+date: function(isoStr) {
+if (!isoStr) {
+return "";
+}
+var d = new Date(isoStr);
+return d.toLocaleDateString() + " " + d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+},
+toast: function(message, type) {
+var container = document.getElementById("toast-container");
+var toast = document.createElement("div");
+toast.className = "toast " + (type || "success");
+toast.textContent = message;
+container.appendChild(toast);
+setTimeout(function() {
+toast.style.opacity = "0";
+toast.style.transition = "opacity 0.3s ease";
+setTimeout(function() {
+container.removeChild(toast);
+}, 300);
+}, 3000);
+},
+modal: function(title, contentElement, onClose) {
+var container = document.getElementById("modal-container");
+container.innerHTML = "";
+var overlay = document.createElement("div");
+overlay.className = "modal-overlay";
+var modal = document.createElement("div");
+modal.className = "modal";
+var header = document.createElement("div");
+header.className = "modal-header";
+var titleEl = document.createElement("div");
+titleEl.className = "modal-title";
+titleEl.textContent = title;
+var closeBtn = document.createElement("button");
+closeBtn.className = "modal-close";
+closeBtn.textContent = "X";
+closeBtn.onclick = function() {
+container.innerHTML = "";
+if (onClose) {
+onClose();
+}
+};
+header.appendChild(titleEl);
+header.appendChild(closeBtn);
+modal.appendChild(header);
+modal.appendChild(contentElement);
+overlay.appendChild(modal);
+container.appendChild(overlay);
+},
+closeModal: function() {
+document.getElementById("modal-container").innerHTML = "";
+},
+confirm: function(message, onYes) {
+var content = document.createElement("div");
+var msg = document.createElement("p");
+msg.textContent = message;
+msg.style.marginBottom = "20px";
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+var noBtn = document.createElement("button");
+noBtn.className = "btn-secondary";
+noBtn.textContent = "Cancel";
+noBtn.onclick = function() {
+UI.closeModal();
+};
+var yesBtn = document.createElement("button");
+yesBtn.className = "btn-danger";
+yesBtn.textContent = "Confirm";
+yesBtn.onclick = function() {
+UI.closeModal();
+onYes();
+};
+btnRow.appendChild(noBtn);
+btnRow.appendChild(yesBtn);
+content.appendChild(msg);
+content.appendChild(btnRow);
+this.modal("Confirm Action", content);
+},
+table: function(headers, rowsData) {
+var table = document.createElement("table");
+var thead = document.createElement("thead");
+var headerRow = document.createElement("tr");
+for (var i = 0; i < headers.length; i++) {
+var th = document.createElement("th");
+th.textContent = headers[i];
+headerRow.appendChild(th);
+}
+thead.appendChild(headerRow);
+table.appendChild(thead);
+var tbody = document.createElement("tbody");
+for (var r = 0; r < rowsData.length; r++) {
+var tr = document.createElement("tr");
+var rowItem = rowsData[r];
+for (var c = 0; c < rowItem.length; c++) {
+var td = document.createElement("td");
+var cellVal = rowItem[c];
+if (typeof cellVal === "string" || typeof cellVal === "number") {
+td.textContent = cellVal;
+} else if (cellVal instanceof HTMLElement) {
+td.appendChild(cellVal);
+}
+tr.appendChild(td);
+}
+tbody.appendChild(tr);
+}
+table.appendChild(tbody);
+return table;
+}
+};
+
+var POS = {
+cart: [],
+selectedCustomerId: "",
+init: function() {
+var view = document.getElementById("view-pos");
+view.innerHTML = "";
+var container = document.createElement("div");
+container.className = "pos-container";
+var left = document.createElement("div");
+left.className = "pos-left";
+var searchRow = document.createElement("div");
+searchRow.className = "flex-gap";
+var searchInput = document.createElement("input");
+searchInput.type = "text";
+searchInput.id = "pos-search";
+searchInput.placeholder = "Search product or barcode... (F2)";
+searchInput.style.flex = "1";
+searchInput.oninput = function() {
+POS.renderProducts(searchInput.value, activeCatId);
+};
+searchRow.appendChild(searchInput);
+left.appendChild(searchRow);
+var catScroll = document.createElement("div");
+catScroll.className = "category-pills";
+catScroll.id = "pos-categories";
+left.appendChild(catScroll);
+var prodGrid = document.createElement("div");
+prodGrid.className = "product-grid";
+prodGrid.id = "pos-products";
+left.appendChild(prodGrid);
+var right = document.createElement("div");
+right.className = "pos-right";
+var custRow = document.createElement("div");
+custRow.style.marginBottom = "10px";
+var custSelect = document.createElement("select");
+custSelect.id = "pos-customer";
+custSelect.style.width = "100%";
+custSelect.onchange = function() {
+POS.selectedCustomerId = custSelect.value;
+};
+var custs = Store.get("customers");
+var defOpt = document.createElement("option");
+defOpt.value = "";
+defOpt.textContent = "Walk-in Customer";
+custSelect.appendChild(defOpt);
+for (var i = 0; i < custs.length; i++) {
+var opt = document.createElement("option");
+opt.value = custs[i].id;
+opt.textContent = custs[i].name;
+custSelect.appendChild(opt);
+}
+custRow.appendChild(custSelect);
+right.appendChild(custRow);
+var cartHeader = document.createElement("div");
+cartHeader.className = "flex-between text-muted";
+cartHeader.style.fontSize = "12px";
+var h1 = document.createElement("span");
+h1.textContent = "ITEM";
+var h2 = document.createElement("span");
+h2.textContent = "QTY / TOTAL";
+cartHeader.appendChild(h1);
+cartHeader.appendChild(h2);
+right.appendChild(cartHeader);
+var cartItems = document.createElement("div");
+cartItems.className = "cart-items";
+cartItems.id = "pos-cart-items";
+right.appendChild(cartItems);
+var totalsBox = document.createElement("div");
+totalsBox.style.marginBottom = "15px";
+var rowSub = document.createElement("div");
+rowSub.className = "flex-between";
+rowSub.style.marginBottom = "5px";
+var l1 = document.createElement("span");
+l1.textContent = "Subtotal";
+var v1 = document.createElement("span");
+v1.id = "pos-subtotal";
+v1.textContent = UI.money(0);
+rowSub.appendChild(l1);
+rowSub.appendChild(v1);
+var rowTot = document.createElement("div");
+rowTot.className = "flex-between";
+rowTot.style.fontSize = "18px";
+rowTot.style.fontWeight = "bold";
+var l2 = document.createElement("span");
+l2.textContent = "Total";
+var v2 = document.createElement("span");
+v2.id = "pos-total";
+v2.textContent = UI.money(0);
+rowTot.appendChild(l2);
+rowTot.appendChild(v2);
+totalsBox.appendChild(rowSub);
+totalsBox.appendChild(rowTot);
+right.appendChild(totalsBox);
+var payButtons = document.createElement("div");
+payButtons.className = "grid-2";
+payButtons.style.gap = "10px";
+var payCash = document.createElement("button");
+payCash.className = "btn-success";
+payCash.textContent = "Cash";
+payCash.onclick = function() { POS.openCheckout("cash"); };
+var payOther = document.createElement("button");
+payOther.className = "btn-secondary";
+payOther.textContent = "Other / Card";
+payOther.onclick = function() { POS.openCheckout("card"); };
+payButtons.appendChild(payCash);
+payButtons.appendChild(payOther);
+right.appendChild(payButtons);
+container.appendChild(left);
+container.appendChild(right);
+view.appendChild(container);
+var activeCatId = "";
+this.renderCategories();
+this.renderProducts("", "");
+this.renderCart();
+},
+renderCategories: function() {
+var container = document.getElementById("pos-categories");
+if (!container) {
+return;
+}
+container.innerHTML = "";
+var allPill = document.createElement("div");
+allPill.className = "pill active";
+allPill.textContent = "All Categories";
+allPill.onclick = function() {
+var pills = container.getElementsByClassName("pill");
+for (var i = 0; i < pills.length; i++) {
+pills[i].className = "pill";
+}
+allPill.className = "pill active";
+POS.renderProducts(document.getElementById("pos-search").value, "");
+};
+container.appendChild(allPill);
+var cats = Store.get("categories");
+for (var i = 0; i < cats.length; i++) {
+var c = cats[i];
+var pill = document.createElement("div");
+pill.className = "pill";
+pill.textContent = c.name;
+pill.setAttribute("data-id", c.id);
+pill.onclick = function() {
+var pills = container.getElementsByClassName("pill");
+for (var j = 0; j < pills.length; j++) {
+pills[j].className = "pill";
+}
+this.className = "pill active";
+POS.renderProducts(document.getElementById("pos-search").value, this.getAttribute("data-id"));
+};
+container.appendChild(pill);
+}
+},
+renderProducts: function(query, catId) {
+var grid = document.getElementById("pos-products");
+if (!grid) {
+return;
+}
+grid.innerHTML = "";
+var prods = Store.get("products");
+var q = query ? query.toLowerCase() : "";
+for (var i = 0; i < prods.length; i++) {
+var p = prods[i];
+var matchQuery = !q || p.name.toLowerCase().indexOf(q) !== -1 || (p.barcode && p.barcode.indexOf(q) !== -1);
+var matchCat = !catId || p.categoryId === catId;
+if (matchQuery && matchCat) {
+var card = document.createElement("div");
+card.className = "product-card";
+var nameEl = document.createElement("div");
+nameEl.style.fontWeight = "bold";
+nameEl.style.fontSize = "13px";
+nameEl.textContent = p.name;
+var bottomRow = document.createElement("div");
+bottomRow.className = "flex-between";
+var priceEl = document.createElement("div");
+priceEl.textContent = UI.money(p.price);
+var stockEl = document.createElement("div");
+stockEl.className = "text-muted";
+stockEl.style.fontSize = "12px";
+stockEl.textContent = "Stk: " + p.stock;
+bottomRow.appendChild(priceEl);
+bottomRow.appendChild(stockEl);
+card.appendChild(nameEl);
+card.appendChild(bottomRow);
+(function(prod) {
+card.onclick = function() {
+POS.addToCart(prod);
+};
+})(p);
+grid.appendChild(card);
+}
+}
+},
+addToCart: function(product) {
+if (product.stock <= 0) {
+UI.toast("Product is out of stock!", "error");
+return;
+}
+var found = false;
+for (var i = 0; i < this.cart.length; i++) {
+if (this.cart[i].productId === product.id) {
+if (this.cart[i].qty + 1 > product.stock) {
+UI.toast("Not enough stock available!", "error");
+return;
+}
+this.cart[i].qty++;
+found = true;
+break;
+}
+}
+if (!found) {
+this.cart.push({
+productId: product.id,
+name: product.name,
+price: product.price,
+cost: product.cost,
+qty: 1
+});
+}
+this.renderCart();
+},
+updateCartQty: function(index, delta) {
+var prods = Store.get("products");
+var item = this.cart[index];
+var prodStock = 0;
+for (var i = 0; i < prods.length; i++) {
+if (prods[i].id === item.productId) {
+prodStock = prods[i].stock;
+break;
+}
+}
+var newQty = item.qty + delta;
+if (newQty > prodStock) {
+UI.toast("Not enough stock available!", "error");
+return;
+}
+if (newQty <= 0) {
+this.cart.splice(index, 1);
+} else {
+item.qty = newQty;
+}
+this.renderCart();
+},
+renderCart: function() {
+var container = document.getElementById("pos-cart-items");
+if (!container) {
+return;
+}
+container.innerHTML = "";
+var subtotal = 0;
+for (var i = 0; i < this.cart.length; i++) {
+var item = this.cart[i];
+subtotal += item.price * item.qty;
+var div = document.createElement("div");
+div.className = "cart-item";
+var leftDiv = document.createElement("div");
+var nameEl = document.createElement("div");
+nameEl.style.fontWeight = "bold";
+nameEl.textContent = item.name;
+var priceEl = document.createElement("div");
+priceEl.className = "text-muted";
+priceEl.textContent = UI.money(item.price) + " x " + item.qty;
+leftDiv.appendChild(nameEl);
+leftDiv.appendChild(priceEl);
+var rightDiv = document.createElement("div");
+rightDiv.className = "flex-gap";
+var minusBtn = document.createElement("button");
+minusBtn.className = "btn-secondary";
+minusBtn.textContent = "-";
+minusBtn.style.padding = "2px 6px";
+(function(idx) {
+minusBtn.onclick = function() { POS.updateCartQty(idx, -1); };
+})(i);
+var plusBtn = document.createElement("button");
+plusBtn.className = "btn-secondary";
+plusBtn.textContent = "+";
+plusBtn.style.padding = "2px 6px";
+(function(idx) {
+plusBtn.onclick = function() { POS.updateCartQty(idx, 1); };
+})(i);
+var totEl = document.createElement("div");
+totEl.style.width = "60px";
+totEl.style.textAlign = "right";
+totEl.textContent = UI.money(item.price * item.qty);
+rightDiv.appendChild(minusBtn);
+rightDiv.appendChild(plusBtn);
+rightDiv.appendChild(totEl);
+div.appendChild(leftDiv);
+div.appendChild(rightDiv);
+container.appendChild(div);
+}
+document.getElementById("pos-subtotal").textContent = UI.money(subtotal);
+document.getElementById("pos-total").textContent = UI.money(subtotal);
+},
+openCheckout: function(defaultMethod) {
+if (this.cart.length === 0) {
+UI.toast("Cart is empty!", "error");
+return;
+}
+var subtotal = 0;
+for (var i = 0; i < this.cart.length; i++) {
+subtotal += this.cart[i].price * this.cart[i].qty;
+}
+var content = document.createElement("div");
+var totalRow = document.createElement("div");
+totalRow.style.fontSize = "20px";
+totalRow.style.fontWeight = "bold";
+totalRow.style.marginBottom = "15px";
+totalRow.textContent = "Total Amount: " + UI.money(subtotal);
+content.appendChild(totalRow);
+var methodRow = document.createElement("div");
+methodRow.style.marginBottom = "15px";
+var methodLabel = document.createElement("div");
+methodLabel.textContent = "Payment Method";
+methodLabel.className = "text-muted";
+methodLabel.style.marginBottom = "5px";
+var methodSelect = document.createElement("select");
+methodSelect.id = "checkout-method";
+methodSelect.style.width = "100%";
+var methods = [
+{val: "cash", label: "Cash"},
+{val: "mobile", label: "Mobile Money"},
+{val: "card", label: "Card"},
+{val: "credit", label: "Store Credit"}
+];
+for (var i = 0; i < methods.length; i++) {
+var opt = document.createElement("option");
+opt.value = methods[i].val;
+opt.textContent = methods[i].label;
+if (methods[i].val === defaultMethod) {
+opt.selected = true;
+}
+methodSelect.appendChild(opt);
+}
+methodRow.appendChild(methodLabel);
+methodRow.appendChild(methodSelect);
+content.appendChild(methodRow);
+var cashBox = document.createElement("div");
+cashBox.id = "checkout-cash-box";
+var recvLabel = document.createElement("div");
+recvLabel.textContent = "Amount Received";
+recvLabel.className = "text-muted";
+recvLabel.style.marginBottom = "5px";
+var recvInput = document.createElement("input");
+recvInput.type = "number";
+recvInput.id = "checkout-received";
+recvInput.value = subtotal.toFixed(2);
+recvInput.style.width = "100%";
+recvInput.style.marginBottom = "10px";
+var changeRow = document.createElement("div");
+changeRow.style.fontSize = "16px";
+changeRow.style.fontWeight = "bold";
+changeRow.id = "checkout-change-row";
+changeRow.textContent = "Change Due: " + UI.money(0);
+recvInput.oninput = function() {
+var rec = Number(recvInput.value) || 0;
+var chg = rec - subtotal;
+changeRow.textContent = "Change Due: " + UI.money(chg >= 0 ? chg : 0);
+};
+cashBox.appendChild(recvLabel);
+cashBox.appendChild(recvInput);
+cashBox.appendChild(changeRow);
+content.appendChild(cashBox);
+methodSelect.onchange = function() {
+if (methodSelect.value === "cash") {
+cashBox.style.display = "block";
+} else {
+cashBox.style.display = "none";
+}
+};
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var completeBtn = document.createElement("button");
+completeBtn.className = "btn-success";
+completeBtn.textContent = "Complete Sale";
+completeBtn.onclick = function() {
+var method = methodSelect.value;
+var received = Number(document.getElementById("checkout-received").value) || 0;
+if (method === "cash" && received < subtotal) {
+UI.toast("Amount received is less than total!", "error");
+return;
+}
+if (method === "credit" && !POS.selectedCustomerId) {
+UI.toast("Please select a customer for store credit!", "error");
+return;
+}
+if (method === "credit") {
+var custs = Store.get("customers");
+var cObj = null;
+for (var c = 0; c < custs.length; c++) {
+if (custs[c].id === POS.selectedCustomerId) {
+cObj = custs[c];
+break;
+}
+}
+if (cObj) {
+if (cObj.creditBalance + subtotal > cObj.creditLimit) {
+UI.toast("Customer credit limit exceeded!", "error");
+return;
+}
+cObj.creditBalance += subtotal;
+Store.update("customers", cObj.id, cObj);
+}
+}
+var costTotal = 0;
+for (var i = 0; i < POS.cart.length; i++) {
+costTotal += POS.cart[i].cost * POS.cart[i].qty;
+}
+var saleObj = {
+items: JSON.parse(JSON.stringify(POS.cart)),
+subtotal: subtotal,
+discount: 0,
+total: subtotal,
+costTotal: costTotal,
+paymentMethod: method,
+customerId: POS.selectedCustomerId,
+amountReceived: method === "cash" ? received : subtotal,
+changeDue: method === "cash" ? (received - subtotal) : 0
+};
+var savedSale = Store.add("sales", saleObj);
+var prods = Store.get("products");
+for (var i = 0; i < POS.cart.length; i++) {
+var cItem = POS.cart[i];
+for (var p = 0; p < prods.length; p++) {
+if (prods[p].id === cItem.productId) {
+prods[p].stock -= cItem.qty;
+break;
+}
+}
+}
+Store.save("products", prods);
+UI.closeModal();
+POS.cart = [];
+POS.renderCart();
+POS.renderProducts("", "");
+UI.toast("Sale completed successfully!");
+Receipt.show(savedSale);
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(completeBtn);
+content.appendChild(btnRow);
+UI.modal("Checkout", content);
+}
+};
+
+var Receipt = {
+show: function(sale) {
+var settings = Store.getSettings();
+var content = document.createElement("div");
+content.id = "receipt-modal-content";
+content.style.padding = "10px";
+var shopTitle = document.createElement("div");
+shopTitle.style.textAlign = "center";
+shopTitle.style.fontSize = "18px";
+shopTitle.style.fontWeight = "bold";
+shopTitle.textContent = settings.shopName;
+var receiptInfo = document.createElement("div");
+receiptInfo.style.textAlign = "center";
+receiptInfo.style.fontSize = "12px";
+receiptInfo.style.marginBottom = "15px";
+receiptInfo.className = "text-muted";
+var rId = document.createElement("div");
+rId.textContent = "Receipt: " + sale.id;
+var rDate = document.createElement("div");
+rDate.textContent = UI.date(sale.createdAt);
+receiptInfo.appendChild(rId);
+receiptInfo.appendChild(rDate);
+var itemsList = document.createElement("div");
+itemsList.style.borderTop = "1px dashed var(--border)";
+itemsList.style.borderBottom = "1px dashed var(--border)";
+itemsList.style.padding = "10px 0";
+itemsList.style.marginBottom = "10px";
+for (var i = 0; i < sale.items.length; i++) {
+var it = sale.items[i];
+var row = document.createElement("div");
+row.className = "flex-between";
+row.style.fontSize = "13px";
+row.style.marginBottom = "4px";
+var desc = document.createElement("span");
+desc.textContent = it.name + " x " + it.qty;
+var price = document.createElement("span");
+price.textContent = UI.money(it.price * it.qty);
+row.appendChild(desc);
+row.appendChild(price);
+itemsList.appendChild(row);
+}
+var totalsDiv = document.createElement("div");
+totalsDiv.style.fontSize = "14px";
+totalsDiv.style.marginBottom = "15px";
+var totRow = document.createElement("div");
+totRow.className = "flex-between";
+totRow.style.fontWeight = "bold";
+totRow.style.fontSize = "16px";
+var tLbl = document.createElement("span");
+tLbl.textContent = "TOTAL";
+var tVal = document.createElement("span");
+tVal.textContent = UI.money(sale.total);
+totRow.appendChild(tLbl);
+totRow.appendChild(tVal);
+totalsDiv.appendChild(totRow);
+if (sale.paymentMethod === "cash") {
+var recRow = document.createElement("div");
+recRow.className = "flex-between";
+recRow.style.fontSize = "13px";
+var rLbl = document.createElement("span");
+rLbl.textContent = "Cash Received";
+var rVal = document.createElement("span");
+rVal.textContent = UI.money(sale.amountReceived);
+recRow.appendChild(rLbl);
+recRow.appendChild(rVal);
+totalsDiv.appendChild(recRow);
+var chgRow = document.createElement("div");
+chgRow.className = "flex-between";
+chgRow.style.fontSize = "13px";
+var cLbl = document.createElement("span");
+cLbl.textContent = "Change Due";
+var cVal = document.createElement("span");
+cVal.textContent = UI.money(sale.changeDue);
+chgRow.appendChild(cLbl);
+chgRow.appendChild(cVal);
+totalsDiv.appendChild(chgRow);
+}
+var footer = document.createElement("div");
+footer.style.textAlign = "center";
+footer.style.fontSize = "12px";
+footer.style.marginTop = "20px";
+footer.className = "text-muted";
+footer.textContent = settings.receiptFooter;
+content.appendChild(shopTitle);
+content.appendChild(receiptInfo);
+content.appendChild(itemsList);
+content.appendChild(totalsDiv);
+content.appendChild(footer);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var printBtn = document.createElement("button");
+printBtn.className = "btn-success";
+printBtn.textContent = "Print Receipt";
+printBtn.onclick = function() {
+window.print();
+};
+var closeBtn = document.createElement("button");
+closeBtn.className = "btn-secondary";
+closeBtn.textContent = "Close";
+closeBtn.onclick = function() { UI.closeModal(); };
+btnRow.appendChild(printBtn);
+btnRow.appendChild(closeBtn);
+content.appendChild(btnRow);
+UI.modal("Receipt", content);
+}
+};
+
+var ProductsView = {
+init: function() {
+var view = document.getElementById("view-products");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Products & Stock Management";
+var btnGroup = document.createElement("div");
+btnGroup.className = "flex-gap";
+var catBtn = document.createElement("button");
+catBtn.className = "btn-secondary";
+catBtn.textContent = "Manage Categories";
+catBtn.onclick = function() { ProductsView.openCategoryModal(); };
+var addBtn = document.createElement("button");
+addBtn.textContent = "Add Product";
+addBtn.onclick = function() { ProductsView.openProductModal(null); };
+btnGroup.appendChild(catBtn);
+btnGroup.appendChild(addBtn);
+topRow.appendChild(title);
+topRow.appendChild(btnGroup);
+view.appendChild(topRow);
+var summaryCard = document.createElement("div");
+summaryCard.className = "card grid-3";
+var prods = Store.get("products");
+var totalStockVal = 0;
+var totalCostVal = 0;
+var lowStockCount = 0;
+for (var i = 0; i < prods.length; i++) {
+totalStockVal += prods[i].price * prods[i].stock;
+totalCostVal += prods[i].cost * prods[i].stock;
+if (prods[i].stock <= prods[i].lowStock) {
+lowStockCount++;
+}
+}
+var b1 = document.createElement("div");
+b1.innerHTML = "<div class='text-muted'>Total Products</div><div style='font-size:20px; font-weight:bold'>" + prods.length + "</div>";
+var b2 = document.createElement("div");
+b2.innerHTML = "<div class='text-muted'>Stock Retail Value</div><div style='font-size:20px; font-weight:bold'>" + UI.money(totalStockVal) + "</div>";
+var b3 = document.createElement("div");
+b3.innerHTML = "<div class='text-muted'>Low Stock Items</div><div style='font-size:20px; font-weight:bold' class='text-warning'>" + lowStockCount + "</div>";
+summaryCard.appendChild(b1);
+summaryCard.appendChild(b2);
+summaryCard.appendChild(b3);
+view.appendChild(summaryCard);
+var filterRow = document.createElement("div");
+filterRow.className = "flex-gap";
+filterRow.style.marginBottom = "15px";
+var searchInput = document.createElement("input");
+searchInput.type = "text";
+searchInput.placeholder = "Search products...";
+searchInput.style.width = "300px";
+searchInput.oninput = function() {
+ProductsView.renderTable(searchInput.value);
+};
+filterRow.appendChild(searchInput);
+view.appendChild(filterRow);
+var tableContainer = document.createElement("div");
+tableContainer.id = "products-table-container";
+view.appendChild(tableContainer);
+this.renderTable("");
+},
+renderTable: function(query) {
+var container = document.getElementById("products-table-container");
+if (!container) {
+return;
+}
+container.innerHTML = "";
+var prods = Store.get("products");
+var cats = Store.get("categories");
+var catMap = {};
+for (var i = 0; i < cats.length; i++) {
+catMap[cats[i].id] = cats[i].name;
+}
+var q = query ? query.toLowerCase() : "";
+var rows = [];
+for (var i = 0; i < prods.length; i++) {
+var p = prods[i];
+if (!q || p.name.toLowerCase().indexOf(q) !== -1 || (p.barcode && p.barcode.indexOf(q) !== -1)) {
+var catName = catMap[p.categoryId] || "Unassigned";
+var stockBadge = document.createElement("span");
+if (p.stock <= p.lowStock) {
+stockBadge.className = "badge badge-danger";
+stockBadge.textContent = p.stock + " (Low)";
+} else {
+stockBadge.className = "badge badge-success";
+stockBadge.textContent = p.stock;
+}
+var adjBtn = document.createElement("button");
+adjBtn.className = "btn-secondary";
+adjBtn.textContent = "Adjust";
+adjBtn.style.padding = "4px 8px";
+adjBtn.style.marginRight = "5px";
+(function(prod) {
+adjBtn.onclick = function() { ProductsView.openAdjustModal(prod); };
+})(p);
+var editBtn = document.createElement("button");
+editBtn.className = "btn-secondary";
+editBtn.textContent = "Edit";
+editBtn.style.padding = "4px 8px";
+editBtn.style.marginRight = "5px";
+(function(prod) {
+editBtn.onclick = function() { ProductsView.openProductModal(prod); };
+})(p);
+var delBtn = document.createElement("button");
+delBtn.className = "btn-danger";
+delBtn.textContent = "Del";
+delBtn.style.padding = "4px 8px";
+(function(prod) {
+delBtn.onclick = function() {
+UI.confirm("Delete product " + prod.name + "?", function() {
+Store.remove("products", prod.id);
+ProductsView.init();
+UI.toast("Product deleted.");
+});
+};
+})(p);
+var actionDiv = document.createElement("div");
+actionDiv.appendChild(adjBtn);
+actionDiv.appendChild(editBtn);
+actionDiv.appendChild(delBtn);
+rows.push([
+p.barcode || "-",
+p.name,
+catName,
+UI.money(p.price),
+UI.money(p.cost),
+stockBadge,
+actionDiv
+]);
+}
+}
+var table = UI.table(["Barcode", "Name", "Category", "Price", "Cost", "Stock", "Actions"], rows);
+container.appendChild(table);
+},
+openProductModal: function(prod) {
+var isEdit = !!prod;
+var content = document.createElement("div");
+var formFields = [
+{id: "p_name", label: "Product Name", type: "text", val: isEdit ? prod.name : ""},
+{id: "p_barcode", label: "Barcode", type: "text", val: isEdit ? prod.barcode : ""},
+{id: "p_price", label: "Selling Price", type: "number", val: isEdit ? prod.price : ""},
+{id: "p_cost", label: "Cost Price", type: "number", val: isEdit ? prod.cost : ""},
+{id: "p_stock", label: "Initial Stock", type: "number", val: isEdit ? prod.stock : ""},
+{id: "p_low", label: "Low Stock Alert Level", type: "number", val: isEdit ? prod.lowStock : "5"}
+];
+var inputs = {};
+for (var i = 0; i < formFields.length; i++) {
+var f = formFields[i];
+var row = document.createElement("div");
+row.style.marginBottom = "10px";
+var lbl = document.createElement("div");
+lbl.textContent = f.label;
+lbl.className = "text-muted";
+lbl.style.marginBottom = "4px";
+var inp = document.createElement("input");
+inp.type = f.type;
+inp.value = f.val;
+inp.style.width = "100%";
+inputs[f.id] = inp;
+row.appendChild(lbl);
+row.appendChild(inp);
+content.appendChild(row);
+}
+var catRow = document.createElement("div");
+catRow.style.marginBottom = "10px";
+var catLbl = document.createElement("div");
+catLbl.textContent = "Category";
+catLbl.className = "text-muted";
+catLbl.style.marginBottom = "4px";
+var catSel = document.createElement("select");
+catSel.style.width = "100%";
+var cats = Store.get("categories");
+for (var i = 0; i < cats.length; i++) {
+var opt = document.createElement("option");
+opt.value = cats[i].id;
+opt.textContent = cats[i].name;
+if (isEdit && prod.categoryId === cats[i].id) {
+opt.selected = true;
+}
+catSel.appendChild(opt);
+}
+catRow.appendChild(catLbl);
+catRow.appendChild(catSel);
+content.appendChild(catRow);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Save Product";
+saveBtn.onclick = function() {
+var name = inputs["p_name"].value.trim();
+if (!name) {
+UI.toast("Product name is required!", "error");
+return;
+}
+var item = {
+name: name,
+barcode: inputs["p_barcode"].value.trim(),
+price: Number(inputs["p_price"].value) || 0,
+cost: Number(inputs["p_cost"].value) || 0,
+stock: Number(inputs["p_stock"].value) || 0,
+lowStock: Number(inputs["p_low"].value) || 0,
+categoryId: catSel.value
+};
+if (isEdit) {
+Store.update("products", prod.id, item);
+UI.toast("Product updated.");
+} else {
+Store.add("products", item);
+UI.toast("Product added.");
+}
+UI.closeModal();
+ProductsView.init();
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal(isEdit ? "Edit Product" : "Add Product", content);
+},
+openAdjustModal: function(prod) {
+var content = document.createElement("div");
+var info = document.createElement("div");
+info.style.marginBottom = "10px";
+info.className = "text-muted";
+info.textContent = "Current Stock for " + prod.name + ": " + prod.stock;
+content.appendChild(info);
+var qtyRow = document.createElement("div");
+qtyRow.style.marginBottom = "10px";
+var qLbl = document.createElement("div");
+qLbl.textContent = "Adjustment Qty (+ to add, - to subtract)";
+qLbl.className = "text-muted";
+qLbl.style.marginBottom = "4px";
+var qInp = document.createElement("input");
+qInp.type = "number";
+qInp.value = "0";
+qInp.style.width = "100%";
+qtyRow.appendChild(qLbl);
+qtyRow.appendChild(qInp);
+content.appendChild(qtyRow);
+var reasonRow = document.createElement("div");
+reasonRow.style.marginBottom = "10px";
+var rLbl = document.createElement("div");
+rLbl.textContent = "Reason";
+rLbl.className = "text-muted";
+rLbl.style.marginBottom = "4px";
+var rInp = document.createElement("input");
+rInp.type = "text";
+rInp.placeholder = "e.g., Damaged, Inventory Count, Theft";
+rInp.style.width = "100%";
+reasonRow.appendChild(rLbl);
+reasonRow.appendChild(rInp);
+content.appendChild(reasonRow);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Apply Adjustment";
+saveBtn.onclick = function() {
+var adj = Number(qInp.value) || 0;
+prod.stock += adj;
+if (prod.stock < 0) {
+prod.stock = 0;
+}
+Store.update("products", prod.id, prod);
+UI.closeModal();
+ProductsView.init();
+UI.toast("Stock adjusted successfully.");
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal("Adjust Stock", content);
+},
+openCategoryModal: function() {
+var content = document.createElement("div");
+var addRow = document.createElement("div");
+addRow.className = "flex-gap";
+addRow.style.marginBottom = "15px";
+var cInp = document.createElement("input");
+cInp.type = "text";
+cInp.placeholder = "New category name...";
+cInp.style.flex = "1";
+var cBtn = document.createElement("button");
+cBtn.textContent = "Add";
+cBtn.onclick = function() {
+var name = cInp.value.trim();
+if (!name) {
+return;
+}
+Store.add("categories", {name: name});
+cInp.value = "";
+UI.closeModal();
+ProductsView.openCategoryModal();
+UI.toast("Category added.");
+};
+addRow.appendChild(cInp);
+addRow.appendChild(cBtn);
+content.appendChild(addRow);
+var cats = Store.get("categories");
+var rows = [];
+for (var i = 0; i < cats.length; i++) {
+var c = cats[i];
+var delBtn = document.createElement("button");
+delBtn.className = "btn-danger";
+delBtn.textContent = "Delete";
+delBtn.style.padding = "2px 6px";
+(function(cat) {
+delBtn.onclick = function() {
+UI.confirm("Delete category " + cat.name + "?", function() {
+Store.remove("categories", cat.id);
+UI.closeModal();
+ProductsView.openCategoryModal();
+UI.toast("Category deleted.");
+});
+};
+})(c);
+rows.push([c.name, delBtn]);
+}
+var table = UI.table(["Category Name", "Action"], rows);
+content.appendChild(table);
+UI.modal("Manage Categories", content);
+}
+};
+
+var SalesView = {
+init: function() {
+var view = document.getElementById("view-sales");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Sales History";
+topRow.appendChild(title);
+view.appendChild(topRow);
+var tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+var sales = Store.get("sales");
+sales.sort(function(a, b) {
+return new Date(b.createdAt) - new Date(a.createdAt);
+});
+var rows = [];
+for (var i = 0; i < sales.length; i++) {
+var s = sales[i];
+var viewBtn = document.createElement("button");
+viewBtn.className = "btn-secondary";
+viewBtn.textContent = "View Receipt";
+viewBtn.style.padding = "4px 8px";
+(function(sale) {
+viewBtn.onclick = function() {
+Receipt.show(sale);
+};
+})(s);
+rows.push([
+s.id,
+UI.date(s.createdAt),
+s.items.length + " items",
+s.paymentMethod.toUpperCase(),
+UI.money(s.total),
+viewBtn
+]);
+}
+var table = UI.table(["Receipt ID", "Date", "Items", "Payment", "Total", "Action"], rows);
+tableContainer.appendChild(table);
+}
+};
+
+var CustomersView = {
+init: function() {
+var view = document.getElementById("view-customers");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Customers & Store Credit";
+var addBtn = document.createElement("button");
+addBtn.textContent = "Add Customer";
+addBtn.onclick = function() { CustomersView.openCustomerModal(null); };
+topRow.appendChild(title);
+topRow.appendChild(addBtn);
+view.appendChild(topRow);
+var tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+var custs = Store.get("customers");
+var rows = [];
+for (var i = 0; i < custs.length; i++) {
+var c = custs[i];
+var creditBadge = document.createElement("span");
+if (c.creditBalance > 0) {
+creditBadge.className = "badge badge-warning";
+creditBadge.textContent = UI.money(c.creditBalance);
+} else {
+creditBadge.className = "badge badge-success";
+creditBadge.textContent = UI.money(0);
+}
+var payBtn = document.createElement("button");
+payBtn.className = "btn-success";
+payBtn.textContent = "Pay Credit";
+payBtn.style.padding = "4px 8px";
+payBtn.style.marginRight = "5px";
+(function(cust) {
+payBtn.onclick = function() { CustomersView.openPayCreditModal(cust); };
+})(c);
+var editBtn = document.createElement("button");
+editBtn.className = "btn-secondary";
+editBtn.textContent = "Edit";
+editBtn.style.padding = "4px 8px";
+editBtn.style.marginRight = "5px";
+(function(cust) {
+editBtn.onclick = function() { CustomersView.openCustomerModal(cust); };
+})(c);
+var delBtn = document.createElement("button");
+delBtn.className = "btn-danger";
+delBtn.textContent = "Del";
+delBtn.style.padding = "4px 8px";
+(function(cust) {
+delBtn.onclick = function() {
+UI.confirm("Delete customer " + cust.name + "?", function() {
+Store.remove("customers", cust.id);
+CustomersView.init();
+UI.toast("Customer deleted.");
+});
+};
+})(c);
+var actDiv = document.createElement("div");
+actDiv.appendChild(payBtn);
+actDiv.appendChild(editBtn);
+actDiv.appendChild(delBtn);
+rows.push([
+c.name,
+c.phone || "-",
+c.email || "-",
+UI.money(c.creditLimit),
+creditBadge,
+actDiv
+]);
+}
+var table = UI.table(["Name", "Phone", "Email", "Credit Limit", "Balance Owed", "Actions"], rows);
+tableContainer.appendChild(table);
+},
+openCustomerModal: function(cust) {
+var isEdit = !!cust;
+var content = document.createElement("div");
+var fields = [
+{id: "c_name", label: "Full Name", type: "text", val: isEdit ? cust.name : ""},
+{id: "c_phone", label: "Phone", type: "text", val: isEdit ? cust.phone : ""},
+{id: "c_email", label: "Email", type: "text", val: isEdit ? cust.email : ""},
+{id: "c_limit", label: "Credit Limit", type: "number", val: isEdit ? cust.creditLimit : "100"}
+];
+var inputs = {};
+for (var i = 0; i < fields.length; i++) {
+var f = fields[i];
+var row = document.createElement("div");
+row.style.marginBottom = "10px";
+var lbl = document.createElement("div");
+lbl.textContent = f.label;
+lbl.className = "text-muted";
+lbl.style.marginBottom = "4px";
+var inp = document.createElement("input");
+inp.type = f.type;
+inp.value = f.val;
+inp.style.width = "100%";
+inputs[f.id] = inp;
+row.appendChild(lbl);
+row.appendChild(inp);
+content.appendChild(row);
+}
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Save Customer";
+saveBtn.onclick = function() {
+var name = inputs["c_name"].value.trim();
+if (!name) {
+UI.toast("Customer name is required!", "error");
+return;
+}
+var item = {
+name: name,
+phone: inputs["c_phone"].value.trim(),
+email: inputs["c_email"].value.trim(),
+creditLimit: Number(inputs["c_limit"].value) || 0,
+creditBalance: isEdit ? cust.creditBalance : 0
+};
+if (isEdit) {
+Store.update("customers", cust.id, item);
+UI.toast("Customer updated.");
+} else {
+Store.add("customers", item);
+UI.toast("Customer added.");
+}
+UI.closeModal();
+CustomersView.init();
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal(isEdit ? "Edit Customer" : "Add Customer", content);
+},
+openPayCreditModal: function(cust) {
+var content = document.createElement("div");
+var info = document.createElement("div");
+info.style.marginBottom = "10px";
+info.className = "text-muted";
+info.textContent = "Current Balance Owed by " + cust.name + ": " + UI.money(cust.creditBalance);
+content.appendChild(info);
+var amtRow = document.createElement("div");
+amtRow.style.marginBottom = "10px";
+var aLbl = document.createElement("div");
+aLbl.textContent = "Payment Amount";
+aLbl.className = "text-muted";
+aLbl.style.marginBottom = "4px";
+var aInp = document.createElement("input");
+aInp.type = "number";
+aInp.value = cust.creditBalance.toFixed(2);
+aInp.style.width = "100%";
+amtRow.appendChild(aLbl);
+amtRow.appendChild(aInp);
+content.appendChild(amtRow);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.className = "btn-success";
+saveBtn.textContent = "Record Payment";
+saveBtn.onclick = function() {
+var amt = Number(aInp.value) || 0;
+if (amt <= 0) {
+UI.toast("Enter a valid amount!", "error");
+return;
+}
+cust.creditBalance -= amt;
+if (cust.creditBalance < 0) {
+cust.creditBalance = 0;
+}
+Store.update("customers", cust.id, cust);
+UI.closeModal();
+CustomersView.init();
+UI.toast("Credit payment recorded.");
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal("Record Credit Payment", content);
+}
+};
+
+var SuppliersView = {
+init: function() {
+var view = document.getElementById("view-suppliers");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Suppliers & Purchases (Stock In)";
+var btnGroup = document.createElement("div");
+btnGroup.className = "flex-gap";
+var supBtn = document.createElement("button");
+supBtn.className = "btn-secondary";
+supBtn.textContent = "Manage Suppliers";
+supBtn.onclick = function() { SuppliersView.openSupplierModal(); };
+var purBtn = document.createElement("button");
+purBtn.textContent = "Record Purchase";
+purBtn.onclick = function() { SuppliersView.openPurchaseModal(); };
+btnGroup.appendChild(supBtn);
+btnGroup.appendChild(purBtn);
+topRow.appendChild(title);
+topRow.appendChild(btnGroup);
+view.appendChild(topRow);
+var tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+var purchases = Store.get("purchases");
+var sups = Store.get("suppliers");
+var supMap = {};
+for (var i = 0; i < sups.length; i++) {
+supMap[sups[i].id] = sups[i].name;
+}
+var rows = [];
+for (var i = 0; i < purchases.length; i++) {
+var p = purchases[i];
+var supName = supMap[p.supplierId] || "Unknown Supplier";
+rows.push([
+UI.date(p.createdAt),
+supName,
+p.items.length + " items",
+UI.money(p.total)
+]);
+}
+var table = UI.table(["Date", "Supplier", "Items", "Total Cost"], rows);
+tableContainer.appendChild(table);
+},
+openSupplierModal: function() {
+var content = document.createElement("div");
+var addRow = document.createElement("div");
+addRow.className = "flex-gap";
+addRow.style.marginBottom = "15px";
+var sInp = document.createElement("input");
+sInp.type = "text";
+sInp.placeholder = "Supplier name...";
+sInp.style.flex = "1";
+var sBtn = document.createElement("button");
+sBtn.textContent = "Add";
+sBtn.onclick = function() {
+var name = sInp.value.trim();
+if (!name) {
+return;
+}
+Store.add("suppliers", {name: name});
+sInp.value = "";
+UI.closeModal();
+SuppliersView.openSupplierModal();
+UI.toast("Supplier added.");
+};
+addRow.appendChild(sInp);
+addRow.appendChild(sBtn);
+content.appendChild(addRow);
+var sups = Store.get("suppliers");
+var rows = [];
+for (var i = 0; i < sups.length; i++) {
+var s = sups[i];
+var delBtn = document.createElement("button");
+delBtn.className = "btn-danger";
+delBtn.textContent = "Delete";
+delBtn.style.padding = "2px 6px";
+(function(sup) {
+delBtn.onclick = function() {
+UI.confirm("Delete supplier " + sup.name + "?", function() {
+Store.remove("suppliers", sup.id);
+UI.closeModal();
+SuppliersView.openSupplierModal();
+UI.toast("Supplier deleted.");
+});
+};
+})(s);
+rows.push([s.name, delBtn]);
+}
+var table = UI.table(["Supplier Name", "Action"], rows);
+content.appendChild(table);
+UI.modal("Manage Suppliers", content);
+},
+openPurchaseModal: function() {
+var content = document.createElement("div");
+var supRow = document.createElement("div");
+supRow.style.marginBottom = "10px";
+var sLbl = document.createElement("div");
+sLbl.textContent = "Supplier";
+sLbl.className = "text-muted";
+sLbl.style.marginBottom = "4px";
+var sSel = document.createElement("select");
+sSel.style.width = "100%";
+var sups = Store.get("suppliers");
+for (var i = 0; i < sups.length; i++) {
+var opt = document.createElement("option");
+opt.value = sups[i].id;
+opt.textContent = sups[i].name;
+sSel.appendChild(opt);
+}
+supRow.appendChild(sLbl);
+supRow.appendChild(sSel);
+content.appendChild(supRow);
+var prodRow = document.createElement("div");
+prodRow.style.marginBottom = "10px";
+var pLbl = document.createElement("div");
+pLbl.textContent = "Product";
+pLbl.className = "text-muted";
+pLbl.style.marginBottom = "4px";
+var pSel = document.createElement("select");
+pSel.style.width = "100%";
+var prods = Store.get("products");
+for (var i = 0; i < prods.length; i++) {
+var opt = document.createElement("option");
+opt.value = prods[i].id;
+opt.textContent = prods[i].name;
+pSel.appendChild(opt);
+}
+prodRow.appendChild(pLbl);
+prodRow.appendChild(pSel);
+content.appendChild(prodRow);
+var qtyRow = document.createElement("div");
+qtyRow.style.marginBottom = "10px";
+var qLbl = document.createElement("div");
+qLbl.textContent = "Quantity Received";
+qLbl.className = "text-muted";
+qLbl.style.marginBottom = "4px";
+var qInp = document.createElement("input");
+qInp.type = "number";
+qInp.value = "10";
+qInp.style.width = "100%";
+qtyRow.appendChild(qLbl);
+qtyRow.appendChild(qInp);
+content.appendChild(qtyRow);
+var costRow = document.createElement("div");
+costRow.style.marginBottom = "10px";
+var cLbl = document.createElement("div");
+cLbl.textContent = "Unit Cost";
+cLbl.className = "text-muted";
+cLbl.style.marginBottom = "4px";
+var cInp = document.createElement("input");
+cInp.type = "number";
+cInp.value = "0";
+cInp.style.width = "100%";
+costRow.appendChild(cLbl);
+costRow.appendChild(cInp);
+content.appendChild(costRow);
+pSel.onchange = function() {
+var selId = pSel.value;
+for (var i = 0; i < prods.length; i++) {
+if (prods[i].id === selId) {
+cInp.value = prods[i].cost;
+break;
+}
+}
+};
+if (prods.length > 0) {
+cInp.value = prods[0].cost;
+}
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Record Purchase";
+saveBtn.onclick = function() {
+var qty = Number(qInp.value) || 0;
+var cost = Number(cInp.value) || 0;
+if (qty <= 0) {
+UI.toast("Enter a valid quantity!", "error");
+return;
+}
+var prodId = pSel.value;
+var prodObj = null;
+for (var i = 0; i < prods.length; i++) {
+if (prods[i].id === prodId) {
+prodObj = prods[i];
+break;
+}
+}
+if (prodObj) {
+prodObj.stock += qty;
+prodObj.cost = cost;
+Store.update("products", prodObj.id, prodObj);
+}
+var purchaseObj = {
+supplierId: sSel.value,
+items: [{productId: prodId, name: prodObj ? prodObj.name : "", qty: qty, cost: cost}],
+total: qty * cost
+};
+Store.add("purchases", purchaseObj);
+UI.closeModal();
+SuppliersView.init();
+UI.toast("Purchase recorded and stock increased.");
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal("Record Purchase", content);
+}
+};
+
+var ExpensesView = {
+init: function() {
+var view = document.getElementById("view-expenses");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Shop Expenses";
+var addBtn = document.createElement("button");
+addBtn.textContent = "Add Expense";
+addBtn.onclick = function() { ExpensesView.openExpenseModal(); };
+topRow.appendChild(title);
+topRow.appendChild(addBtn);
+view.appendChild(topRow);
+var tableContainer = document.createElement("div");
+view.appendChild(tableContainer);
+var exps = Store.get("expenses");
+exps.sort(function(a, b) {
+return new Date(b.createdAt) - new Date(a.createdAt);
+});
+var rows = [];
+for (var i = 0; i < exps.length; i++) {
+var e = exps[i];
+var delBtn = document.createElement("button");
+delBtn.className = "btn-danger";
+delBtn.textContent = "Del";
+delBtn.style.padding = "4px 8px";
+(function(exp) {
+delBtn.onclick = function() {
+UI.confirm("Delete expense?", function() {
+Store.remove("expenses", exp.id);
+ExpensesView.init();
+UI.toast("Expense deleted.");
+});
+};
+})(e);
+rows.push([
+UI.date(e.createdAt),
+e.category,
+e.notes || "-",
+UI.money(e.amount),
+delBtn
+]);
+}
+var table = UI.table(["Date", "Category", "Notes", "Amount", "Action"], rows);
+tableContainer.appendChild(table);
+},
+openExpenseModal: function() {
+var content = document.createElement("div");
+var catRow = document.createElement("div");
+catRow.style.marginBottom = "10px";
+var cLbl = document.createElement("div");
+cLbl.textContent = "Category";
+cLbl.className = "text-muted";
+cLbl.style.marginBottom = "4px";
+var cSel = document.createElement("select");
+cSel.style.width = "100%";
+var categories = ["Rent", "Utilities", "Salaries", "Supplies", "Maintenance", "Marketing", "Other"];
+for (var i = 0; i < categories.length; i++) {
+var opt = document.createElement("option");
+opt.value = categories[i];
+opt.textContent = categories[i];
+cSel.appendChild(opt);
+}
+catRow.appendChild(cLbl);
+catRow.appendChild(cSel);
+content.appendChild(catRow);
+var amtRow = document.createElement("div");
+amtRow.style.marginBottom = "10px";
+var aLbl = document.createElement("div");
+aLbl.textContent = "Amount";
+aLbl.className = "text-muted";
+aLbl.style.marginBottom = "4px";
+var aInp = document.createElement("input");
+aInp.type = "number";
+aInp.value = "0";
+aInp.style.width = "100%";
+amtRow.appendChild(aLbl);
+amtRow.appendChild(aInp);
+content.appendChild(amtRow);
+var notesRow = document.createElement("div");
+notesRow.style.marginBottom = "10px";
+var nLbl = document.createElement("div");
+nLbl.textContent = "Notes";
+nLbl.className = "text-muted";
+nLbl.style.marginBottom = "4px";
+var nInp = document.createElement("input");
+nInp.type = "text";
+nInp.style.width = "100%";
+notesRow.appendChild(nLbl);
+notesRow.appendChild(nInp);
+content.appendChild(notesRow);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap text-right";
+btnRow.style.marginTop = "20px";
+var cancelBtn = document.createElement("button");
+cancelBtn.className = "btn-secondary";
+cancelBtn.textContent = "Cancel";
+cancelBtn.onclick = function() { UI.closeModal(); };
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Save Expense";
+saveBtn.onclick = function() {
+var amt = Number(aInp.value) || 0;
+if (amt <= 0) {
+UI.toast("Enter a valid amount!", "error");
+return;
+}
+Store.add("expenses", {
+category: cSel.value,
+amount: amt,
+notes: nInp.value.trim()
+});
+UI.closeModal();
+ExpensesView.init();
+UI.toast("Expense added.");
+};
+btnRow.appendChild(cancelBtn);
+btnRow.appendChild(saveBtn);
+content.appendChild(btnRow);
+UI.modal("Add Expense", content);
+}
+};
+
+var ReportsView = {
+init: function() {
+var view = document.getElementById("view-reports");
+view.innerHTML = "";
+var topRow = document.createElement("div");
+topRow.className = "flex-between";
+topRow.style.marginBottom = "20px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.textContent = "Reports & Analytics";
+var exportBtn = document.createElement("button");
+exportBtn.className = "btn-secondary";
+exportBtn.textContent = "Export Sales CSV";
+exportBtn.onclick = function() { ReportsView.exportCSV(); };
+topRow.appendChild(title);
+topRow.appendChild(exportBtn);
+view.appendChild(topRow);
+var filtersCard = document.createElement("div");
+filtersCard.className = "card flex-gap";
+filtersCard.style.alignItems = "center";
+var l1 = document.createElement("span");
+l1.textContent = "From:";
+l1.className = "text-muted";
+var dFrom = document.createElement("input");
+dFrom.type = "date";
+var defaultStart = new Date();
+defaultStart.setDate(defaultStart.getDate() - 30);
+dFrom.value = defaultStart.toISOString().substring(0, 10);
+var l2 = document.createElement("span");
+l2.textContent = "To:";
+l2.className = "text-muted";
+var dTo = document.createElement("input");
+dTo.type = "date";
+dTo.value = new Date().toISOString().substring(0, 10);
+var goBtn = document.createElement("button");
+goBtn.textContent = "Generate Report";
+goBtn.onclick = function() {
+ReportsView.renderData(dFrom.value, dTo.value);
+};
+filtersCard.appendChild(l1);
+filtersCard.appendChild(dFrom);
+filtersCard.appendChild(l2);
+filtersCard.appendChild(dTo);
+filtersCard.appendChild(goBtn);
+view.appendChild(filtersCard);
+var resultsContainer = document.createElement("div");
+resultsContainer.id = "reports-results";
+view.appendChild(resultsContainer);
+this.renderData(dFrom.value, dTo.value);
+},
+renderData: function(startDateStr, endDateStr) {
+var container = document.getElementById("reports-results");
+if (!container) {
+return;
+}
+container.innerHTML = "";
+var start = new Date(startDateStr);
+start.setHours(0, 0, 0, 0);
+var end = new Date(endDateStr);
+end.setHours(23, 59, 59, 999);
+var sales = Store.get("sales");
+var expenses = Store.get("expenses");
+var totalSales = 0;
+var totalCost = 0;
+var filteredSales = [];
+for (var i = 0; i < sales.length; i++) {
+var dt = new Date(sales[i].createdAt);
+if (dt >= start && dt <= end) {
+filteredSales.push(sales[i]);
+totalSales += sales[i].total;
+totalCost += sales[i].costTotal || 0;
+}
+}
+var totalExpenses = 0;
+for (var i = 0; i < expenses.length; i++) {
+var dt = new Date(expenses[i].createdAt);
+if (dt >= start && dt <= end) {
+totalExpenses += expenses[i].amount;
+}
+}
+var grossProfit = totalSales - totalCost;
+var netProfit = grossProfit - totalExpenses;
+var summaryGrid = document.createElement("div");
+summaryGrid.className = "card grid-4";
+var b1 = document.createElement("div");
+b1.innerHTML = "<div class='text-muted'>Total Sales</div><div style='font-size:20px; font-weight:bold'>" + UI.money(totalSales) + "</div>";
+var b2 = document.createElement("div");
+b2.innerHTML = "<div class='text-muted'>Cost of Goods</div><div style='font-size:20px; font-weight:bold'>" + UI.money(totalCost) + "</div>";
+var b3 = document.createElement("div");
+b3.innerHTML = "<div class='text-muted'>Expenses</div><div style='font-size:20px; font-weight:bold'>" + UI.money(totalExpenses) + "</div>";
+var b4 = document.createElement("div");
+b4.innerHTML = "<div class='text-muted'>Net Profit</div><div style='font-size:20px; font-weight:bold' class='" + (netProfit >= 0 ? "text-success" : "text-danger") + "'>" + UI.money(netProfit) + "</div>";
+summaryGrid.appendChild(b1);
+summaryGrid.appendChild(b2);
+summaryGrid.appendChild(b3);
+summaryGrid.appendChild(b4);
+container.appendChild(summaryGrid);
+var chartsCard = document.createElement("div");
+chartsCard.className = "card grid-2";
+var c1Box = document.createElement("div");
+c1Box.innerHTML = "<div style='font-weight:bold; margin-bottom:10px;'>Daily Sales Trend</div>";
+var canvas1 = document.createElement("canvas");
+canvas1.width = 400;
+canvas1.height = 200;
+canvas1.style.width = "100%";
+c1Box.appendChild(canvas1);
+var c2Box = document.createElement("div");
+c2Box.innerHTML = "<div style='font-weight:bold; margin-bottom:10px;'>Sales by Category</div>";
+var canvas2 = document.createElement("canvas");
+canvas2.width = 400;
+canvas2.height = 200;
+canvas2.style.width = "100%";
+c2Box.appendChild(canvas2);
+chartsCard.appendChild(c1Box);
+chartsCard.appendChild(c2Box);
+container.appendChild(chartsCard);
+setTimeout(function() {
+ReportsView.drawDailySalesChart(canvas1, filteredSales, start, end);
+ReportsView.drawCategoryChart(canvas2, filteredSales);
+}, 50);
+var topProdCard = document.createElement("div");
+topProdCard.className = "card";
+topProdCard.innerHTML = "<div style='font-weight:bold; margin-bottom:10px;'>Top Selling Products</div>";
+var prodCounts = {};
+for (var i = 0; i < filteredSales.length; i++) {
+var items = filteredSales[i].items;
+for (var j = 0; j < items.length; j++) {
+var it = items[j];
+if (!prodCounts[it.name]) {
+prodCounts[it.name] = 0;
+}
+prodCounts[it.name] += it.qty;
+}
+}
+var prodArray = [];
+for (var name in prodCounts) {
+if (prodCounts.hasOwnProperty(name)) {
+prodArray.push({name: name, qty: prodCounts[name]});
+}
+}
+prodArray.sort(function(a, b) {
+return b.qty - a.qty;
+});
+var topRows = [];
+for (var i = 0; i < Math.min(10, prodArray.length); i++) {
+topRows.push([i + 1, prodArray[i].name, prodArray[i].qty + " units"]);
+}
+var table = UI.table(["Rank", "Product Name", "Quantity Sold"], topRows);
+topProdCard.appendChild(table);
+container.appendChild(topProdCard);
+},
+drawDailySalesChart: function(canvas, sales, start, end) {
+var ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+var dayMap = {};
+var curr = new Date(start);
+while (curr <= end) {
+var k = curr.toISOString().substring(0, 10);
+dayMap[k] = 0;
+curr.setDate(curr.getDate() + 1);
+}
+for (var i = 0; i < sales.length; i++) {
+var k = new Date(sales[i].createdAt).toISOString().substring(0, 10);
+if (dayMap[k] !== undefined) {
+dayMap[k] += sales[i].total;
+}
+}
+var keys = [];
+var vals = [];
+for (var k in dayMap) {
+if (dayMap.hasOwnProperty(k)) {
+keys.push(k.substring(5));
+vals.push(dayMap[k]);
+}
+}
+var maxVal = 1;
+for (var i = 0; i < vals.length; i++) {
+if (vals[i] > maxVal) {
+maxVal = vals[i];
+}
+}
+var w = canvas.width;
+var h = canvas.height;
+var padding = 30;
+ctx.strokeStyle = "#334155";
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(padding, h - padding);
+ctx.lineTo(w - padding, h - padding);
+ctx.stroke();
+if (vals.length === 0) {
+return;
+}
+var stepX = (w - padding * 2) / (vals.length > 1 ? vals.length - 1 : 1);
+ctx.strokeStyle = "#3b82f6";
+ctx.lineWidth = 2;
+ctx.beginPath();
+for (var i = 0; i < vals.length; i++) {
+var x = padding + i * stepX;
+var y = (h - padding) - (vals[i] / maxVal) * (h - padding * 2);
+if (i === 0) {
+ctx.moveTo(x, y);
+} else {
+ctx.lineTo(x, y);
+}
+}
+ctx.stroke();
+},
+drawCategoryChart: function(canvas, sales) {
+var ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+var cats = Store.get("categories");
+var catNameMap = {};
+for (var i = 0; i < cats.length; i++) {
+catNameMap[cats[i].id] = cats[i].name;
+}
+var prods = Store.get("products");
+var prodCatMap = {};
+for (var i = 0; i < prods.length; i++) {
+prodCatMap[prods[i].id] = prods[i].categoryId;
+}
+var catTotals = {};
+for (var i = 0; i < cats.length; i++) {
+catTotals[cats[i].name] = 0;
+}
+catTotals["Unassigned"] = 0;
+for (var i = 0; i < sales.length; i++) {
+var items = sales[i].items;
+for (var j = 0; j < items.length; j++) {
+var it = items[j];
+var catId = prodCatMap[it.productId];
+var catName = catNameMap[catId] || "Unassigned";
+catTotals[catName] = (catTotals[catName] || 0) + (it.price * it.qty);
+}
+}
+var labels = [];
+var vals = [];
+for (var name in catTotals) {
+if (catTotals.hasOwnProperty(name) && catTotals[name] > 0) {
+labels.push(name);
+vals.push(catTotals[name]);
+}
+}
+var maxVal = 1;
+for (var i = 0; i < vals.length; i++) {
+if (vals[i] > maxVal) {
+maxVal = vals[i];
+}
+}
+var w = canvas.width;
+var h = canvas.height;
+var padding = 30;
+ctx.strokeStyle = "#334155";
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(padding, h - padding);
+ctx.lineTo(w - padding, h - padding);
+ctx.stroke();
+if (vals.length === 0) {
+return;
+}
+var barWidth = (w - padding * 2) / vals.length - 10;
+for (var i = 0; i < vals.length; i++) {
+var x = padding + i * ((w - padding * 2) / vals.length) + 5;
+var barH = (vals[i] / maxVal) * (h - padding * 2);
+var y = (h - padding) - barH;
+ctx.fillStyle = "#10b981";
+ctx.fillRect(x, y, barWidth, barH);
+}
+},
+exportCSV: function() {
+var sales = Store.get("sales");
+var csv = "ReceiptID,Date,ItemsCount,PaymentMethod,Total\n";
+for (var i = 0; i < sales.length; i++) {
+var s = sales[i];
+csv += s.id + "," + s.createdAt + "," + s.items.length + "," + s.paymentMethod + "," + s.total + "\n";
+}
+var blob = new Blob([csv], {type: "text/csv"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "sales_export_" + new Date().toISOString().substring(0, 10) + ".csv";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+UI.toast("Sales exported to CSV.");
+}
+};
+
+var SettingsView = {
+init: function() {
+var view = document.getElementById("view-settings");
+view.innerHTML = "";
+var settings = Store.getSettings();
+var card = document.createElement("div");
+card.className = "card";
+card.style.maxWidth = "600px";
+var title = document.createElement("div");
+title.style.fontSize = "18px";
+title.style.fontWeight = "bold";
+title.style.marginBottom = "15px";
+title.textContent = "Shop Settings";
+card.appendChild(title);
+var fields = [
+{id: "s_name", label: "Shop Name", val: settings.shopName},
+{id: "s_curr", label: "Currency Symbol", val: settings.currency},
+{id: "s_footer", label: "Receipt Footer Text", val: settings.receiptFooter}
+];
+var inputs = {};
+for (var i = 0; i < fields.length; i++) {
+var f = fields[i];
+var row = document.createElement("div");
+row.style.marginBottom = "15px";
+var lbl = document.createElement("div");
+lbl.textContent = f.label;
+lbl.className = "text-muted";
+lbl.style.marginBottom = "4px";
+var inp = document.createElement("input");
+inp.type = "text";
+inp.value = f.val;
+inp.style.width = "100%";
+inputs[f.id] = inp;
+row.appendChild(lbl);
+row.appendChild(inp);
+card.appendChild(row);
+}
+var saveBtn = document.createElement("button");
+saveBtn.textContent = "Save Settings";
+saveBtn.onclick = function() {
+var newSettings = {
+shopName: inputs["s_name"].value.trim() || "ShopDesk",
+currency: inputs["s_curr"].value.trim() || "$",
+taxRate: 0,
+receiptFooter: inputs["s_footer"].value.trim()
+};
+Store.updateSettings(newSettings);
+UI.toast("Settings updated.");
+};
+card.appendChild(saveBtn);
+view.appendChild(card);
+var dataCard = document.createElement("div");
+dataCard.className = "card";
+dataCard.style.maxWidth = "600px";
+var dataTitle = document.createElement("div");
+dataTitle.style.fontSize = "18px";
+dataTitle.style.fontWeight = "bold";
+dataTitle.style.marginBottom = "15px";
+dataTitle.textContent = "Data Management";
+dataCard.appendChild(dataTitle);
+var btnRow = document.createElement("div");
+btnRow.className = "flex-gap";
+var expJsonBtn = document.createElement("button");
+expJsonBtn.className = "btn-secondary";
+expJsonBtn.textContent = "Export Backup (JSON)";
+expJsonBtn.onclick = function() {
+var backup = {
+categories: Store.get("categories"),
+products: Store.get("products"),
+customers: Store.get("customers"),
+suppliers: Store.get("suppliers"),
+sales: Store.get("sales"),
+purchases: Store.get("purchases"),
+expenses: Store.get("expenses"),
+settings: Store.get("settings")
+};
+var blob = new Blob([JSON.stringify(backup, null, 2)], {type: "application/json"});
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "shopdesk_backup_" + new Date().toISOString().substring(0, 10) + ".json";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+UI.toast("Backup exported.");
+};
+var impJsonBtn = document.createElement("button");
+impJsonBtn.className = "btn-secondary";
+impJsonBtn.textContent = "Import Backup";
+var fileInp = document.createElement("input");
+fileInp.type = "file";
+fileInp.accept = ".json";
+fileInp.style.display = "none";
+fileInp.onchange = function(e) {
+var file = e.target.files[0];
+if (!file) {
+return;
+}
+var reader = new FileReader();
+reader.onload = function(evt) {
+try {
+var data = JSON.parse(evt.target.result);
+if (data.products) { Store.save("products", data.products); }
+if (data.categories) { Store.save("categories", data.categories); }
+if (data.customers) { Store.save("customers", data.customers); }
+if (data.suppliers) { Store.save("suppliers", data.suppliers); }
+if (data.sales) { Store.save("sales", data.sales); }
+if (data.purchases) { Store.save("purchases", data.purchases); }
+if (data.expenses) { Store.save("expenses", data.expenses); }
+if (data.settings) { Store.save("settings", data.settings); }
+UI.toast("Backup imported successfully!");
+setTimeout(function() {
+location.reload();
+}, 1000);
+} catch (err) {
+UI.toast("Invalid backup file!", "error");
+}
+};
+reader.readAsText(file);
+};
+impJsonBtn.onclick = function() {
+fileInp.click();
+};
+var resetBtn = document.createElement("button");
+resetBtn.className = "btn-danger";
+resetBtn.textContent = "Reset All Data";
+resetBtn.onclick = function() {
+UI.confirm("Are you sure? All data will be wiped and re-seeded!", function() {
+localStorage.clear();
+location.reload();
+});
+};
+btnRow.appendChild(expJsonBtn);
+btnRow.appendChild(impJsonBtn);
+btnRow.appendChild(resetBtn);
+dataCard.appendChild(btnRow);
+dataCard.appendChild(fileInp);
+view.appendChild(dataCard);
+}
+};
+
+var DashboardView = {
+init: function() {
+var view = document.getElementById("view-dashboard");
+view.innerHTML = "";
+var sales = Store.get("sales");
+var todayStr = new Date().toISOString().substring(0, 10);
+var todaySales = 0;
+var todayItems = 0;
+for (var i = 0; i < sales.length; i++) {
+if (sales[i].createdAt.substring(0, 10) === todayStr) {
+todaySales += sales[i].total;
+for (var j = 0; j < sales[i].items.length; j++) {
+todayItems += sales[i].items[j].qty;
+}
+}
+}
+var prods = Store.get("products");
+var lowStockCount = 0;
+for (var i = 0; i < prods.length; i++) {
+if (prods[i].stock <= prods[i].lowStock) {
+lowStockCount++;
+}
+}
+var custs = Store.get("customers");
+var totalCredit = 0;
+for (var i = 0; i < custs.length; i++) {
+totalCredit += custs[i].creditBalance;
+}
+var grid = document.createElement("div");
+grid.className = "card grid-4";
+var b1 = document.createElement("div");
+b1.innerHTML = "<div class='text-muted'>Today's Sales</div><div style='font-size:22px; font-weight:bold'>" + UI.money(todaySales) + "</div>";
+var b2 = document.createElement("div");
+b2.innerHTML = "<div class='text-muted'>Items Sold Today</div><div style='font-size:22px; font-weight:bold'>" + todayItems + "</div>";
+var b3 = document.createElement("div");
+b3.innerHTML = "<div class='text-muted'>Low Stock Alerts</div><div style='font-size:22px; font-weight:bold' class='text-warning'>" + lowStockCount + "</div>";
+var b4 = document.createElement("div");
+b4.innerHTML = "<div class='text-muted'>Outstanding Credit</div><div style='font-size:22px; font-weight:bold' class='text-danger'>" + UI.money(totalCredit) + "</div>";
+grid.appendChild(b1);
+grid.appendChild(b2);
+grid.appendChild(b3);
+grid.appendChild(b4);
+view.appendChild(grid);
+var recentCard = document.createElement("div");
+recentCard.className = "card";
+recentCard.innerHTML = "<div style='font-weight:bold; margin-bottom:10px;'>Recent Sales</div>";
+sales.sort(function(a, b) {
+return new Date(b.createdAt) - new Date(a.createdAt);
+});
+var rows = [];
+for (var i = 0; i < Math.min(5, sales.length); i++) {
+var s = sales[i];
+var viewBtn = document.createElement("button");
+viewBtn.className = "btn-secondary";
+viewBtn.textContent = "View";
+viewBtn.style.padding = "2px 6px";
+(function(sale) {
+viewBtn.onclick = function() {
+Receipt.show(sale);
+};
+})(s);
+rows.push([
+s.id,
+UI.date(s.createdAt),
+s.paymentMethod.toUpperCase(),
+UI.money(s.total),
+viewBtn
+]);
+}
+var table = UI.table(["Receipt ID", "Date", "Payment", "Total", "Action"], rows);
+recentCard.appendChild(table);
+view.appendChild(recentCard);
+}
+};
+
+var Router = {
+init: function() {
+Store.init();
+var navItems = document.getElementsByClassName("nav-item");
+for (var i = 0; i < navItems.length; i++) {
+(function(item) {
+item.onclick = function() {
+var target = item.getAttribute("data-target");
+Router.navigate(target);
+};
+})(navItems[i]);
+}
+window.addEventListener("keydown", function(e) {
+if (e.key === "F2") {
+e.preventDefault();
+Router.navigate("pos");
+var sInput = document.getElementById("pos-search");
+if (sInput) {
+sInput.focus();
+}
+}
+});
+DashboardView.init();
+},
+navigate: function(viewName) {
+var navItems = document.getElementsByClassName("nav-item");
+for (var i = 0; i < navItems.length; i++) {
+if (navItems[i].getAttribute("data-target") === viewName) {
+navItems[i].className = "nav-item active";
+} else {
+navItems[i].className = "nav-item";
+}
+}
+var views = document.getElementsByClassName("view");
+for (var i = 0; i < views.length; i++) {
+views[i].className = "view";
+}
+var targetView = document.getElementById("view-" + viewName);
+if (targetView) {
+targetView.className = "view active";
+}
+var headerTitle = document.getElementById("header-title");
+headerTitle.textContent = viewName.charAt(0).toUpperCase() + viewName.slice(1);
+if (viewName === "dashboard") {
+DashboardView.init();
+} else if (viewName === "pos") {
+POS.init();
+} else if (viewName === "products") {
+ProductsView.init();
+} else if (viewName === "sales") {
+SalesView.init();
+} else if (viewName === "customers") {
+CustomersView.init();
+} else if (viewName === "suppliers") {
+SuppliersView.init();
+} else if (viewName === "expenses") {
+ExpensesView.init();
+} else if (viewName === "reports") {
+ReportsView.init();
+} else if (viewName === "settings") {
+SettingsView.init();
+}
+}
+};
+
+window.onload = function() {
+Router.init();
+};
+</script>
+</body>
+</html>
